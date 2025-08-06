@@ -38,7 +38,7 @@ public interface ThrowingConsumer<T, E extends Exception> {
         requireNonNull(consumer);
         return t -> {
             try {
-                consumer.accept(t);
+                consumer.accept(t);//发生异常部分try-catch, 这也是最后一步, 前面的都是adapter
             } catch (final Exception e) {
                 throw new CheckedException(e);
             }

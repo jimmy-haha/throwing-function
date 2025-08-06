@@ -15,6 +15,8 @@
  */
 package com.pivovarit.function;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -31,12 +33,14 @@ import static java.util.Objects.requireNonNull;
  */
 @FunctionalInterface
 public interface ThrowingFunction<T, R, E extends Exception> {
-    R apply(T arg) throws E;
+    R apply(T arg) throws E; //实际场景是传入一个参数传出一个参数, 但是有时候会抛异常, checked异常
 
     /**
      * @return a Function that returns the result of the given function as an Optional instance.
      * In case of a failure, empty Optional is returned
      */
+
+    //针对checked异常做出处理1, 用try-catch, 使之不抛出异常
     static <T, R> Function<T, Optional<R>> lifted(final ThrowingFunction<? super T, ? extends R, ?> function) {
         requireNonNull(function);
 
@@ -49,6 +53,29 @@ public interface ThrowingFunction<T, R, E extends Exception> {
         };
     }
 
+    static Function<String, URI> lifted2(final String uri) {
+//        requireNonNull(function);
+
+        Function<String, URI> function = uri -> {
+            try {
+                return new URI(uri);
+            } catch (URISyntaxException e) {
+                throw new RuntimeException(e);
+            }
+        };
+
+        return function;
+
+//        return t -> {
+//            try {
+//                return Optional.ofNullable(function.apply(t));
+//            } catch (final Exception e) {
+//                return Optional.empty();
+//            }
+//        };
+    }
+
+    //针对checked异常作出处理2, 用try-catch, 使之抛出异常
     static <T, R> Function<T, R> unchecked(final ThrowingFunction<? super T, ? extends R, ?> function) {
         requireNonNull(function);
         return t -> {
@@ -59,6 +86,18 @@ public interface ThrowingFunction<T, R, E extends Exception> {
             }
         };
     }
+
+
+    //Non-static method 'apply(T)' cannot be referenced from a static context
+//    static <T, R> Function<T, R> unchecked1(){
+//        return t -> {
+//            try {
+//                return apply(t);//调用自定义的apply(),就是调用前面的f1
+//            } catch (final Exception e) {
+//                throw new CheckedException(e);
+//            }
+//        };
+//    }
 
     static <T1, R> Function<T1, R> sneaky(ThrowingFunction<? super T1, ? extends R, ?> function) {
         requireNonNull(function);
@@ -71,10 +110,11 @@ public interface ThrowingFunction<T, R, E extends Exception> {
         };
     }
 
+    //非静态的
     default Function<T, Optional<R>> lift() {
         return t -> {
             try {
-                return Optional.ofNullable(apply(t));
+                return Optional.ofNullable(apply(t));//调用自定义的apply(),就是调用前面的f1
             } catch (final Exception e) {
                 return Optional.empty();
             }

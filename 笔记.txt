@@ -1,0 +1,9 @@
+1. ThrowingFunctionTest
+    1). 泛型, 类后面<T>跟, E类的区别; 方法中泛型需要在方法中定义
+    2). 在stream流中定义方法-方法引用, 需要static的
+    3). 这里主要是解决stream链式调用中防止出现try-catch;
+    4). 怎么实现的? 最后一步要得到什么?
+
+
+2. ThrowingConsumerTest
+    1). 对于没有返回值的方法, 怎样得到运行的值? 把它赋值给外面一个变量 ThrowingConsumer<Integer, Exception> consumer = i -> input[0] = 2;
